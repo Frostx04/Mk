@@ -567,7 +567,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '30.10.2026 12:00';
+const APP_VERSION = '23.12.2026 12:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -667,8 +667,10 @@ function build() {
   }
 }
 async function saveLocal(msg) {
-  try { await idb.put('kv', 'local', LOCAL); } catch (e) { toast('Не удалось сохранить в памяти телефона'); }
-  build(); render(); if (msg) toast(msg);
+  let ok = true;
+  try { await idb.put('kv', 'local', LOCAL); } catch (e) { ok = false; }
+  build(); render();
+  if (!ok) toast('Не сохранилось: в памяти телефона нет места. Освободите место и отметьте ещё раз'); else if (msg) toast(msg);
 }
 // Журнал: каждая запись Дары с датой и временем — хранится в телефоне и уходит в копию
 const KIND_WORD = { labs: 'анализ', medications: 'лекарство', events: 'событие', documents: 'документ', tasks: 'дело', expenses: 'расход', doctors: 'врач', clinics: 'клиника', cases: 'дело' };
@@ -843,10 +845,11 @@ function openCalendar(blocks, what) {
 async function shareFile(name, blob, fallbackMsg) {
   const file = new File([blob], name, { type: blob.type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) {
-    try { await navigator.share({ files: [file], title: name }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({ files: [file], title: name }); return true; } catch (e) { if (e.name === 'AbortError') return false; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
   if (fallbackMsg) toast(fallbackMsg);
+  return true;
 }
 
 /* =========================================================
@@ -886,6 +889,9 @@ function chart(points, lo, hi, unit) {
    ========================================================= */
 const V = {};
 
+// Срок дела: одна дата или промежуток; просрочено — когда прошла последняя дата
+const isOverdue = x => !!x.due && (x.due_latest || x.due) < todayISO();
+const dueText = x => isOverdue(x) ? `просрочено, срок был ${fd(x.due_latest || x.due)}` : x.due_latest ? `с ${fd(x.due)} до ${fd(x.due_latest)}` : `до ${fd(x.due)}`;
 V.today = () => {
   const t = todayISO(), hm = nowHM(), dt = new Date();
   const doses = activeMeds(t).flatMap(m => (m.schedule?.times || []).map(tm => ({ m, tm, k: `${m.id}|${t}|${tm}`, st: D.intakes[`${m.id}|${t}|${tm}`] })))
@@ -921,12 +927,12 @@ V.today = () => {
   const dueSoon = openTasks.filter(x => x.due && x.due <= week);
   h += (soonEv.length || dueSoon.length) ? list([
     ...soonEv.map(e => row({ left: `<div class="date-col">${fds(e.date)}<br>${e.time || ''}</div>`, t: esc(e.title), s: esc([docName(byId('doctors', e.doctor_id)), byId('clinics', e.clinic_id)?.short].filter(Boolean).join(' · ')), go: 'event', p: { id: e.id } })),
-    ...dueSoon.map(x => row({ left: `<div class="date-col">${fds(x.due)}</div>`, t: esc(x.title), s: 'срок', go: 'tasks' })),
+    ...dueSoon.map(x => row({ left: `<div class="date-col">${fds(x.due)}</div>`, t: esc(x.title), s: dueText(x), go: 'tasks' })),
   ]) : empty(future.length ? `На неделю записей нет. Следующая — ${fd(future.sort((a, b) => a.date.localeCompare(b.date))[0].date)}` : 'Записей к врачам на неделю нет');
 
   if (openTasks.length) {
     h += sec('Нужно сделать', `<a href="#" data-go="tasks">Все</a>`);
-    h += list(openTasks.slice(0, 4).map(x => row({ t: esc(x.title), s: x.due ? `до ${fd(x.due)}` : esc(TASK_TYPES[x.type] || ''), go: 'tasks' })));
+    h += list(openTasks.slice(0, 4).map(x => row({ t: esc(x.title), s: x.due ? dueText(x) : esc(TASK_TYPES[x.type] || ''), go: 'tasks' })));
   }
   if (abn.length) {
     h += sec('Вне нормы в последних анализах');
@@ -1367,7 +1373,7 @@ V.tasks = () => {
   const todo = open.filter(x => x.type !== 'question').sort((a, b) => (a.due || '9').localeCompare(b.due || '9'));
   const qs = open.filter(x => x.type === 'question'), bySpec = {};
   for (const q of qs) (bySpec[q.specialty || 'Без специальности'] ||= []).push(q);
-  const trow = x => `<div class="row"><div class="row-main"><div class="row-t">${esc(x.title)}</div>${x.reason || x.due ? `<div class="row-s">${esc([x.due ? `срок ${fd(x.due)}${x.due_latest ? ' – ' + fd(x.due_latest) : ''}` : '', x.reason].filter(Boolean).join(' · '))}</div>` : ''}</div><div class="row-r"><button type="button" class="mark" data-act="taskDone" data-id="${x.id}">Готово</button></div></div>`;
+  const trow = x => `<div class="row"><div class="row-main"><div class="row-t">${esc(x.title)}</div>${x.reason || x.due ? `<div class="row-s">${esc([x.due ? dueText(x) : '', x.reason].filter(Boolean).join(' · '))}</div>` : ''}</div><div class="row-r"><button type="button" class="mark" data-act="taskDone" data-id="${x.id}">Готово</button></div></div>`;
   let h = sec('Сделать', `<button type="button" data-go="form" data-p='{"k":"task"}'>+ Дело</button>`) + (todo.length ? `<div class="list">${todo.map(trow).join('')}</div>` : empty('Всё сделано'));
   if (todo.some(x => x.due)) h += `<div class="btns"><button type="button" class="btn soft sm" data-act="calTasks">Сроки в Календарь</button></div>`;
   h += sec('Вопросы врачам', `<button type="button" data-go="form" data-p='{"k":"question"}'>+ Вопрос</button>`);
@@ -1844,8 +1850,9 @@ const A = {
     const files = {};
     for (const k of (await idb.keys('files')).filter(k => String(k).startsWith('local/'))) { const b = await idb.get('files', k); files[k] = b64e(await b.arrayBuffer()); }
     const out = { format: 'medkarta-phone', exported: new Date().toISOString(), base_version: D.meta.version || null, local: LOCAL, files };
-    await shareFile(`medkarta-telefon-${todayISO()}.json`, new Blob([JSON.stringify(out)], { type: 'application/json' }), 'Файл сохранён в «Загрузки»');
-    LOCAL.backup_at = new Date().toISOString(); await idb.put('kv', 'local', LOCAL).catch(() => { }); render();
+    const sent = await shareFile(`medkarta-telefon-${todayISO()}.json`, new Blob([JSON.stringify(out)], { type: 'application/json' }), 'Файл сохранён в «Загрузки»');
+    if (!sent) { toast('Копия не отправлена'); return; }
+    LOCAL.backup_at = out.exported; await idb.put('kv', 'local', LOCAL).catch(() => { }); render();
   },
   pickImport() { $('#impFile')?.click(); },
   journalMore() { JOURNAL_N += 200; const y = scrollY; render(); scrollTo(0, y); },
@@ -2999,6 +3006,22 @@ $('#lockForm').addEventListener('submit', async e => {
   } finally { btn.disabled = false; btn.textContent = 'Открыть'; }
 });
 
+// Наступил новый день, а медкарта осталась открытой со вчера: показать сегодняшний.
+// Экраны ввода не трогаем, чтобы не потерять набранное
+let shownDay = todayISO();
+const INPUT_VIEWS = new Set(['form', 'clog', 'cmark', 'csetup', 'crem', 'prepFor', 'search']);
+function checkNewDay() {
+  if (!D || $('#shell').hidden || shownDay === todayISO() || INPUT_VIEWS.has(stack[stack.length - 1].v)) return;
+  shownDay = todayISO(); CAL_M = null; render();
+}
+setInterval(checkNewDay, 30e3);
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState !== 'visible' || !KEY) return;
+  checkNewDay();
+  if (lastCheck && Date.now() - lastCheck < 5 * 60e3) return;
+  const r = await syncServer(); if (r === 'new' && !INPUT_VIEWS.has(stack[stack.length - 1].v)) render(); if (r === 'new') toast('Данные обновлены');
+});
+
 (async function start() {
   if (!window.crypto?.subtle) { showLock('Откройте программу по ссылке https:// в Safari.'); return; }
   try {
@@ -3014,11 +3037,6 @@ $('#lockForm').addEventListener('submit', async e => {
   if (!KEY || !SERVER) { showLock(); return; }
   build(); showApp();
   const r = await syncServer(); if (r === 'new') { render(); toast('Данные обновлены'); }
-  document.addEventListener('visibilitychange', async () => {
-    if (document.visibilityState !== 'visible' || !KEY) return;
-    if (lastCheck && Date.now() - lastCheck < 5 * 60e3) return;
-    const r = await syncServer(); if (r === 'new') { render(); toast('Данные обновлены'); }
-  });
 })();
 
 if ('serviceWorker' in navigator && location.protocol === 'https:' || location.hostname === 'localhost') {
