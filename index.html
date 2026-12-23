@@ -567,7 +567,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '23.12.2026 12:00';
+const APP_VERSION = '23.12.2026 13:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -1488,8 +1488,8 @@ V.data = () => {
   h += list([row({ left: `<span class="ico">${icon('file')}</span>`, t: 'Журнал записей', s: 'Что и когда отмечено на телефоне', go: 'journal' })]);
   h += `<p class="note">Копия — файл со всеми отметками, лекарствами, записями цикла, фото и журналом. Перешлите его в Telegram: так записи попадут в общую медкарту и не потеряются. «Восстановить» добавляет записи из файла к тем, что есть, ничего не стирая.</p>
     <p class="note"><b>Не удаляйте медкарту с экрана «Домой» без свежей копии:</b> вместе с иконкой iPhone стирает записи, сделанные в ней.</p>`;
-  h += sec('Уведомления') + `<div class="card" id="pushBox"><span class="muted">Проверяю…</span></div>`;
-  h += sec('Календарь iPhone') + `<div class="btns" style="margin-top:0"><button type="button" class="btn soft" data-act="calAll">Все напоминания в Календарь</button></div><p class="note">Лекарства по времени, конец курсов, записи к врачам и сроки дел. Если добавить повторно, события могут задвоиться.</p>`;
+  h += sec('Напоминания в Календаре iPhone') + `<div class="btns" style="margin-top:0"><button type="button" class="btn" data-act="calAll">Добавить напоминания в Календарь</button></div><p class="note">Лекарства каждый день до конца курса, записи к врачам и сроки дел. Календарь напоминает точно в срок, даже без интернета. Добавьте один раз: если повторить, события задвоятся.</p>`;
+  h += sec('Уведомления от медкарты') + `<p class="note" style="margin-top:0">Дополнительно к Календарю. Приходят с опозданием, а часть не приходит совсем — для лекарств на них не рассчитывайте.</p><div class="card" id="pushBox" style="margin-top:10px"><span class="muted">Проверяю…</span></div>`;
   h += sec('Оформление') + `<div class="chips" style="margin-bottom:8px">${[['cats', 'Котики'], ['classic', 'Строгое']].map(([k, l]) => `<button type="button" class="chip" data-act="skin" data-s="${k}" aria-pressed="${SKIN() === k}">${k === 'cats' ? catMood('good') + ' ' : ''}${l}</button>`).join('')}</div><div class="chips">${[['auto', 'Как на телефоне'], ['light', 'Светлая'], ['dark', 'Тёмная']].map(([k, l]) => `<button type="button" class="chip" data-act="theme" data-t="${k}" aria-pressed="${th === k}">${l}</button>`).join('')}</div>`;
   h += sec('Безопасность') + `<div class="btns" style="margin-top:0"><button type="button" class="btn ghost" data-act="confirm" data-then="lockNow">Выйти и забыть пароль</button></div><p class="note">После выхода для входа понадобится пароль. Ваши записи на телефоне сохранятся.</p>`;
   return {
@@ -1552,7 +1552,7 @@ async function pushRender(sub) {
   try { sub ||= await (await navigator.serviceWorker.ready).pushManager.getSubscription(); } catch (e) { }
   if (!box.isConnected) return;
   if (!sub || Notification.permission !== 'granted') {
-    box.innerHTML = `<p class="small" style="margin:0 0 4px">Медкарта будет присылать: время приёма лекарств и два контрольных «ты приняла?» через 10 и 20 минут, записи к врачу накануне и за 2 часа, сроки дел.</p><div class="btns"><button type="button" class="btn wide" data-act="pushOn">Включить уведомления</button></div>`;
+    box.innerHTML = `<p class="small" style="margin:0 0 4px">Записи к врачу, сроки дел и лекарства — когда получится доставить.</p><div class="btns"><button type="button" class="btn wide" data-act="pushOn">Включить уведомления</button></div>`;
     return;
   }
   box.innerHTML = `<p style="margin:0 0 8px"><b>Включены на этом телефоне</b></p>

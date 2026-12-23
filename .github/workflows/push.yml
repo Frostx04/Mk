@@ -1,17 +1,14 @@
 name: Уведомления медкарты
 
-# Запускает внешний таймер (cron-job.org) каждые 10 минут; запасной запуск — push-backup.yml.
-# Расписания здесь нет намеренно: задачи с расписанием GitHub отключает после 60 дней без изменений.
+# GitHub запускает расписание с задержкой в несколько часов, поэтому часть напоминаний не приходит.
+# Точные напоминания о лекарствах — через Календарь iPhone.
 on:
+  schedule:
+    - cron: '*/5 * * * *'
   workflow_dispatch:
     inputs:
       test:
         description: 'Прислать проверочное уведомление'
-        type: boolean
-        default: false
-  workflow_call:
-    inputs:
-      test:
         type: boolean
         default: false
 
