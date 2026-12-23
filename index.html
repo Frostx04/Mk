@@ -463,6 +463,32 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 [data-skin="cats"] .cal-g .today::before { content: ""; position: absolute; top: -6px; left: 50%; width: 26px; height: 8px; margin-left: -13px; background: var(--ink); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3Cpath d='M2 10 3.5 0 10 6zM28 10 26.5 0 20 6z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 10'%3E%3Cpath d='M2 10 3.5 0 10 6zM28 10 26.5 0 20 6z'/%3E%3C/svg%3E") center / contain no-repeat; }
 [data-skin="cats"] .dose.is-taken .dose-time::after { content: ""; display: block; width: 18px; height: 18px; margin-top: 6px; background: var(--accent); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='4.4' ry='3.6'/%3E%3Cellipse cx='6.6' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='17.4' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9.7' cy='6.8' rx='1.7' ry='2.3'/%3E%3Cellipse cx='14.3' cy='6.8' rx='1.7' ry='2.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='4.4' ry='3.6'/%3E%3Cellipse cx='6.6' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='17.4' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9.7' cy='6.8' rx='1.7' ry='2.3'/%3E%3Cellipse cx='14.3' cy='6.8' rx='1.7' ry='2.3'/%3E%3C/svg%3E") center / contain no-repeat; }
 [data-skin="cats"] .course h3::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; vertical-align: 1px; background: var(--accent); opacity: .5; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='4.4' ry='3.6'/%3E%3Cellipse cx='6.6' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='17.4' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9.7' cy='6.8' rx='1.7' ry='2.3'/%3E%3Cellipse cx='14.3' cy='6.8' rx='1.7' ry='2.3'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cellipse cx='12' cy='15.6' rx='4.4' ry='3.6'/%3E%3Cellipse cx='6.6' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='17.4' cy='10.6' rx='1.7' ry='2.2'/%3E%3Cellipse cx='9.7' cy='6.8' rx='1.7' ry='2.3'/%3E%3Cellipse cx='14.3' cy='6.8' rx='1.7' ry='2.3'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* аналитика */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--surface-2); border-radius: 14px; padding: 4px; margin: 4px 0 4px; }
+.seg button { border: 0; background: none; border-radius: 11px; min-height: 40px; font-size: 15px; font-weight: 600; color: var(--muted); padding: 6px 4px; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(60, 30, 40, .12); }
+.chain { font-variant-numeric: tabular-nums; }
+.chain b { color: var(--ink); font-weight: 700; }
+.chain .nb { white-space: nowrap; }
+.chain .bad { color: var(--warn); font-weight: 600; }
+.chain i { font-style: normal; color: var(--muted); }
+.spark { width: 64px; height: 30px; flex-shrink: 0; overflow: visible; }
+.more-ok summary { list-style: none; cursor: pointer; padding: 14px 16px; background: var(--surface); border-radius: var(--r); font-weight: 600; color: var(--accent); }
+.more-ok summary::-webkit-details-marker { display: none; }
+.more-ok[open] summary { margin-bottom: 8px; }
+.cmp { background: var(--surface); border-radius: var(--r); overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 10px; }
+.cmp table { border-collapse: separate; border-spacing: 0; font-size: 14px; min-width: 100%; }
+.cmp th, .cmp td { padding: 10px 12px; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.cmp thead th { border-top: 0; font: 500 13px var(--mono); color: var(--muted); white-space: nowrap; }
+.cmp th:first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); text-align: left; width: 148px; min-width: 148px; max-width: 148px; font-weight: 500; border-right: 1px solid var(--line); overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.cmp th button { border: 0; background: none; padding: 0; text-align: left; font: inherit; color: var(--ink); min-height: 24px; }
+.cmp th small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+.cmp td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cmp td.txt { white-space: normal; min-width: 116px; text-align: left; font-size: 13px; }
+.cmp td .flag { font-weight: 700; }
+.vis-t { margin-top: 6px; font-size: 14px; }
+.vis-t b { font-weight: 600; }
+.clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .i.in { width: 14px; height: 14px; vertical-align: -2px; margin-right: 3px; color: var(--accent); }
 .i.star-l { width: 13px; height: 13px; color: var(--ovu); fill: var(--ovu); }
 .lock-cat:empty { display: none; }
@@ -567,7 +593,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '23.12.2026 13:00';
+const APP_VERSION = '23.12.2026 15:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -935,7 +961,7 @@ V.today = () => {
     h += list(openTasks.slice(0, 4).map(x => row({ t: esc(x.title), s: x.due ? dueText(x) : esc(TASK_TYPES[x.type] || ''), go: 'tasks' })));
   }
   if (abn.length) {
-    h += sec('Вне нормы в последних анализах');
+    h += sec('Вне нормы в последних анализах', `<a href="#" data-go="analytics">Аналитика</a>`);
     h += list(abn.map(l => row({ t: esc(l.name), s: joinS(fd(l.date), refText(l) ? 'норма ' + esc(refText(l)) : '', trend(l)), r: `<span class="lab-val flag ${l.flag}">${FLAG_MARK[l.flag]} ${valHtml(l)}</span>`, go: 'indicator', p: { k: indKey(l) } })));
     h += DISCLAIMER;
   }
@@ -1008,6 +1034,7 @@ V.labs = () => {
   let h = `<input class="search" id="labq" type="search" placeholder="Найти показатель: витамин D, ТТГ…" autocomplete="off">
     <div id="labres"></div>`;
   h += `<div id="labsets">`;
+  if (D.labs.length) h += `<div style="margin-top:12px">${list([row({ left: `<span class="ico">${icon('chart')}</span>`, t: 'Аналитика', s: 'Что было раньше и что стало', go: 'analytics' })])}</div>`;
   h += sec('Анализы по датам', `<button type="button" data-go="form" data-p='{"k":"lab"}'>+ Анализ</button>`);
   h += arr.length ? list(arr.map(s => {
     const abn = s.ls.filter(l => isAbn(l.flag)).length;
@@ -1120,6 +1147,7 @@ V.doc = ({ id }) => {
 V.more = () => {
   const openQ = D.tasks.filter(x => x.status === 'open').length;
   const tiles = [
+    ['analytics', 'Аналитика', 'Что было и стало, визиты к врачам', ICONS.chart],
     ['summary', 'Общая картина', 'Что хорошо и что обсудить', '<path d="M4 13.5 9 18l11-12"/>', 'good'],
     ['card', 'Медкарта', 'Профиль и важное', '<path d="M4 5h16v14H4z"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>'],
     ['sos', 'Экстренная карточка', 'Для скорой', '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>', 'sos'],
@@ -1135,7 +1163,7 @@ V.more = () => {
   tiles.push(['data', 'Данные и копия', unsaved().length ? `Не в копии: ${unsaved().length}` : 'Обновить, отправить', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>']);
   const tile = v => tiles.find(x => x[0] === v);
   const group = vs => list(vs.map(tile).filter(Boolean).map(([v, t, s, ic, cls]) => row({ left: `<span class="ico ${cls || ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>`, t, s, go: v })));
-  let h = sec('Здоровье') + group(['summary', 'card', 'sos', 'history']);
+  let h = sec('Здоровье') + group(['analytics', 'summary', 'card', 'sos', 'history']);
   h += sec('Врачи и приёмы') + group(['prep', 'tasks', 'doctors', 'clinics']);
   h += sec('Прочее') + group(['money', 'cases', 'journal', 'data']);
   h += sec('Добавить');
@@ -1292,6 +1320,83 @@ V.clinic = ({ id }) => {
   if (docs.length) h += sec('Врачи') + list(docs.map(d => row({ left: ava(d, 40), t: esc(d.name || d.specialty), s: esc(d.specialty), go: 'doctor', p: { id: d.id } })));
   if (evs.length) h += sec('Визиты') + list(evs.map(e => row({ left: `<div class="date-col">${fds(e.date)}<br>${e.date.slice(0, 4)}</div>`, t: esc(e.title), go: 'event', p: { id: e.id } })));
   return { title: 'Клиника', html: h };
+};
+
+/* ---------- аналитика: что было и что стало, таблица по датам, визиты ----------
+   Только факты: значения, даты и отметки «вне нормы» — с бланков, выводы — слова врачей */
+let AN = { tab: 'changes', panel: null, kind: 'all' };
+const dm2 = s => `${s.slice(5, 7)}.${s.slice(2, 4)}`;
+function anIndicators() {
+  const g = {};
+  for (const l of D.labs) (g[indKey(l)] ||= []).push(l);
+  return Object.entries(g).map(([k, a]) => {
+    a.sort((x, y) => x.date.localeCompare(y.date));
+    const last = a[a.length - 1], prev = a.filter(x => x.date < last.date).pop() || null;
+    const refs = new Set(a.map(refText).filter(Boolean));
+    const now = isAbn(last.flag), was = prev && isAbn(prev.flag);
+    const group = now ? (!prev ? 'once' : was ? 'stay' : prev.flag === 'normal' ? 'out' : 'once') : last.flag !== 'normal' ? 'none' : was ? 'back' : 'ok';
+    return { k, a, last, prev, refsDiffer: refs.size > 1, group };
+  }).sort((x, y) => y.last.date.localeCompare(x.last.date) || x.last.name.localeCompare(y.last.name, 'ru'));
+}
+function spark(a) {
+  const v = a.filter(l => l.value != null); if (v.length < 3) return '';
+  const ys = v.map(l => l.value), mn = Math.min(...ys), mx = Math.max(...ys), x = i => 4 + i * 56 / (v.length - 1), y = n => mx === mn ? 15 : 26 - (n - mn) / (mx - mn) * 22;
+  return `<svg class="spark" viewBox="0 0 64 30" aria-hidden="true"><polyline fill="none" stroke="var(--muted)" stroke-width="1.6" stroke-linejoin="round" points="${v.map((l, i) => `${x(i)},${y(l.value)}`).join(' ')}"/>${v.map((l, i) => `<circle cx="${x(i)}" cy="${y(l.value)}" r="3.2" fill="${isAbn(l.flag) ? 'var(--warn)' : 'var(--good)'}"/>`).join('')}</svg>`;
+}
+const chainHtml = a => a.map((l, i) => { const v = `${FLAG_MARK[l.flag] && isAbn(l.flag) ? FLAG_MARK[l.flag] + ' ' : ''}${valHtml(l)}`, c = isAbn(l.flag) ? 'bad' : ''; return `<span class="${valText(l).length < 16 ? 'nb' : ''}">${i ? '→ ' : ''}${i === a.length - 1 ? `<b class="${c}">${v}</b>` : `<span class="${c}">${v}</span>`} <i>(${dm2(l.date)})</i></span>`; }).join(' ');
+const anRow = x => row({ t: esc(x.last.name), s: `<span class="chain">${chainHtml(x.a)}</span>${refText(x.last) ? `<br>норма ${esc(refText(x.last))}${x.last.unit ? ' ' + esc(x.last.unit) : ''}${x.refsDiffer ? ' · на бланках нормы разные' : ''}` : ''}`, r: spark(x.a) || null, go: 'indicator', p: { k: x.k } });
+const AN_GROUPS = [['back', 'Вернулось в норму', 'В прошлый раз было вне нормы, теперь в норме.'], ['out', 'Вышло за норму', 'В прошлый раз было в норме.'], ['stay', 'Остаётся вне нормы', 'Два последних результата не в норме.'], ['once', 'Вне нормы, сравнить пока не с чем', 'Нет прошлого результата с нормой на бланке.']];
+function anChanges() {
+  const all = anIndicators(), n = k => all.filter(x => x.group === k), many = all.filter(x => x.prev).length;
+  let h = `<p class="lead" style="margin:10px 4px 0">${all.length} ${plural(all.length, 'показатель', 'показателя', 'показателей')}, из них ${many} сдавали больше одного раза. Нажмите на показатель, чтобы увидеть график.</p>`;
+  if (!all.length) return empty('Анализов пока нет');
+  for (const [k, t, note] of AN_GROUPS) { const a = n(k); if (a.length) h += sec(`${t} · ${a.length}`) + list(a.map(anRow)) + `<p class="note" style="margin-top:8px">${note}</p>`; }
+  const ok = n('ok').filter(x => x.prev);
+  if (ok.length) h += `<details class="more-ok" style="margin-top:28px"><summary>Держится в норме: ${ok.length}</summary>${list(ok.map(anRow))}</details>`;
+  h += `<div class="btns"><button type="button" class="btn soft" data-act="anCopy">Скопировать для врача</button></div>`;
+  return h + `<p class="note">▲ выше нормы, ▼ ниже, ⚠ отклонение — по границам бланка. У лабораторий нормы бывают разные, поэтому одно и то же число может быть отмечено по-разному.</p>`;
+}
+function anTable() {
+  const by = {};
+  for (const l of D.labs) (by[l.panel || 'Другие'] ||= []).push(l);
+  const panels = Object.entries(by).map(([p, a]) => [p, a, new Set(a.map(l => l.date)).size, a.length - new Set(a.map(indKey)).size]).sort((x, y) => y[3] - x[3] || y[2] - x[2]);
+  if (!panels.length) return empty('Анализов пока нет');
+  if (!by[AN.panel]) AN.panel = panels[0][0];
+  const ls = by[AN.panel], dates = [...new Set(ls.map(l => l.date))].sort().reverse(), rows = {};
+  for (const l of ls) (rows[indKey(l)] ||= []).push(l);
+  let h = `<div class="field" style="margin-top:12px"><label for="anPanel">Какие анализы сравнить</label><select id="anPanel">${panels.map(([p, , n]) => `<option value="${esc(p)}"${p === AN.panel ? ' selected' : ''}>${esc(p)} — ${n} ${plural(n, 'дата', 'даты', 'дат')}</option>`).join('')}</select><div class="hint">Новые результаты слева${dates.length > 2 ? ', прошлые — листайте таблицу вбок' : ''}.</div></div>`;
+  h += `<div class="cmp" tabindex="0" role="region" aria-label="Сравнение по датам"><table><thead><tr><th>Показатель</th>${dates.map(d => `<th>${d.slice(8, 10)}.${dm2(d)}</th>`).join('')}</tr></thead><tbody>${Object.entries(rows).map(([k, a]) => {
+    const last = a.reduce((x, y) => y.date > x.date ? y : x);
+    return `<tr><th scope="row"><button type="button" ${nav('indicator', { k })}>${esc(last.name)}</button>${last.unit ? `<small>${esc(last.unit)}</small>` : ''}</th>${dates.map(d => { const l = a.find(x => x.date === d); if (!l) return '<td class="muted">—</td>'; const bad = isAbn(l.flag); return `<td class="${l.value == null ? 'txt' : ''}">${bad ? `<span class="flag ${l.flag}">${FLAG_MARK[l.flag]} ${valHtml(l)}</span>` : valHtml(l)}</td>`; }).join('')}</tr>`;
+  }).join('')}</tbody></table></div>`;
+  return h + `<p class="note">Норма у каждого бланка своя, она видна в карточке показателя.</p>`;
+}
+const AN_KINDS = { doctor: ['doctor'], lab: ['lab'], exam: ['us', 'mri', 'ct', 'xray', 'exam', 'procedure'] };
+function anVisits() {
+  const kinds = AN.kind === 'all' ? Object.values(AN_KINDS).flat() : AN_KINDS[AN.kind];
+  const evs = D.events.filter(e => e.status !== 'planned' && kinds.includes(e.kind)).sort((a, b) => b.date.localeCompare(a.date));
+  let h = `<div class="chips" style="margin-top:12px">${[['all', 'Всё'], ['doctor', 'Врачи'], ['lab', 'Анализы'], ['exam', 'Обследования']].map(([k, l]) => `<button type="button" class="chip" data-act="anKind" data-k="${k}" aria-pressed="${AN.kind === k}">${l}</button>`).join('')}</div>`;
+  if (!evs.length) return h + `<div style="margin-top:12px">${empty('Здесь пока пусто')}</div>`;
+  const months = {};
+  for (const e of evs) (months[e.date.slice(0, 7)] ||= []).push(e);
+  for (const [m, arr] of Object.entries(months)) h += sec(`${MN[+m.slice(5) - 1]} ${m.slice(0, 4)}`) + `<div class="list">${arr.map(e => {
+    const doc = byId('doctors', e.doctor_id), cl = byId('clinics', e.clinic_id), labs = D.labs.filter(l => l.event_id === e.id), bad = labs.filter(l => isAbn(l.flag)), meds = D.medications.filter(x => x.event_id === e.id);
+    const who = joinS(e.kind === 'doctor' && doc ? esc(docName(doc)) : KIND[e.kind], e.kind !== 'doctor' && e.kind !== 'lab' && doc ? esc(docName(doc)) : '', cl ? esc(cl.short || cl.name) : '');
+    const found = labs.length ? (bad.length ? `<div class="vis-t"><b>Вне нормы ${bad.length} из ${labs.length}:</b> ${bad.map(l => `${esc(l.name)} ${FLAG_MARK[l.flag]} ${valHtml(l)}`).join(', ')}</div>` : `<div class="vis-t">${labs.length} ${plural(labs.length, 'показатель', 'показателя', 'показателей')}, отклонений нет</div>`)
+      : e.conclusion ? `<div class="vis-t clamp4">${esc(e.conclusion)}</div>` : '';
+    return `<button type="button" class="row visit" ${nav('event', { id: e.id })}><div class="date-col">${fds(e.date)}</div><div class="row-main"><div class="row-t">${esc(e.title)}</div><div class="row-s">${who}</div>${found}${meds.length ? `<div class="vis-t"><b>Назначено:</b> ${meds.map(x => esc(x.name)).join(', ')}</div>` : ''}</div>${CHEV}</button>`;
+  }).join('')}</div>`;
+  return h;
+}
+function anText() {
+  const all = anIndicators(), L = [`Анализы: что изменилось. ${D.profile.full_name || D.profile.display_name || ''}, на ${fd(todayISO())}`];
+  for (const [k, t] of AN_GROUPS) { const a = all.filter(x => x.group === k); if (a.length) L.push('', t + ':', ...a.map(x => `— ${x.last.name}: ${x.a.map(l => `${valText(l)} (${fd(l.date)})`).join(' → ')}${x.last.unit ? ' ' + x.last.unit : ''}${refText(x.last) ? `, норма ${refText(x.last)}` : ''}`)); }
+  return L.join('\n');
+}
+V.analytics = () => {
+  const tabs = [['changes', 'Было и стало'], ['table', 'По датам'], ['visits', 'Визиты']];
+  const h = `<div class="seg">${tabs.map(([k, l]) => `<button type="button" data-act="anTab" data-k="${k}" aria-pressed="${AN.tab === k}">${l}</button>`).join('')}</div>` + { changes: anChanges, table: anTable, visits: anVisits }[AN.tab]();
+  return { title: 'Аналитика', html: h + DISCLAIMER, after() { $('#anPanel')?.addEventListener('change', e => { AN.panel = e.target.value; const y = scrollY; render(); scrollTo(0, y); }); } };
 };
 
 /* ---------- общая картина ---------- */
@@ -1842,6 +1947,9 @@ const A = {
   calMed({ id }) { openCalendar(icsForMed(byId('medications', id)), 'напоминания'); },
   calEvent({ id }) { openCalendar(icsForEvent(byId('events', id)), 'запись'); },
   calTasks() { openCalendar(D.tasks.flatMap(icsForTask), 'сроки'); },
+  anTab({ k }) { AN.tab = k; render(); scrollTo(0, 0); },
+  anKind({ k }) { AN.kind = k; const y = scrollY; render(); scrollTo(0, y); },
+  async anCopy() { const t = anText(); try { await navigator.clipboard.writeText(t); toast('Скопировано. Можно вставить в сообщение врачу'); } catch (e) { shareFile(`Анализы ${todayISO()}.txt`, new Blob([t], { type: 'text/plain' })); } },
   calAll() { const t = todayISO(); openCalendar([...D.medications.filter(m => !MED_DONE.has(m.status) && (!m.end || m.end >= t)).flatMap(icsForMed), ...D.events.filter(e => e.status === 'planned').flatMap(icsForEvent), ...D.tasks.flatMap(icsForTask)], 'все напоминания'); },
   async shareFile({ f }) { const b = await getFile(f); if (b) shareFile(f.split('/').pop(), b); },
   async copyPrep({ s }) { const text = prepText(s); try { await navigator.clipboard.writeText(text); toast('Скопировано. Можно вставить в сообщение врачу'); } catch (e) { shareFile(`Подготовка — ${s}.txt`, new Blob([text], { type: 'text/plain' })); } },
