@@ -27,7 +27,7 @@
   --good: #23864F; --good-strong: #1B6E40; --good-bg: #E3F3E8; --good-ink: #133824; --good-ink-2: #3E6650; --good-line: #CBE6D4; --good-track: #C6E4D0;
   --sans: "Golos Text", -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --per: #C2415B; --per-soft: #F8E1E6; --fert: #2F8F6B; --fert-soft: #DCF0E5; --ovu: #C98A0B;
+  --per: #AF3049; --per-soft: #F8E1E6; --fert: #2F8F6B; --fert-soft: #DCF0E5; --ovu: #C98A0B;
   --r: 14px;
   --tabbar: 64px;
 }
@@ -92,6 +92,7 @@ main { max-width: 680px; margin: 0 auto; padding: 8px 16px 32px; }
 .hello { font-size: 28px; line-height: 1.15; font-weight: 700; margin: 4px 0 2px; letter-spacing: -.01em; text-wrap: balance; }
 .lead { color: var(--muted); margin: 0; }
 h2.sec { font-size: 13px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 28px 4px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+h2.sec > a, h2.sec > button { padding: 10px 8px !important; margin: -10px -8px; }
 h2.sec a, h2.sec button { text-transform: none; letter-spacing: 0; font-size: 14px; font-weight: 500; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: none; }
 .big-title { font-size: 24px; font-weight: 700; line-height: 1.2; margin: 8px 0 4px; text-wrap: balance; }
 .muted { color: var(--muted); }
@@ -219,7 +220,7 @@ main p .lab-val, .row-t .lab-val { white-space: normal; overflow-wrap: break-wor
 .tile.sos svg { color: var(--hi); }
 
 .sos-card { background: var(--surface); border-radius: var(--r); overflow: hidden; border: 2px solid var(--hi); }
-.sos-head { background: var(--hi); color: #fff; padding: 14px 16px; }
+.sos-head { background: #A8362B; color: #fff; padding: 14px 16px; }
 .sos-head b { font-size: 20px; display: block; }
 .sos-body { padding: 4px 16px 12px; }
 .sos-body > div { padding: 10px 0; border-top: 1px solid var(--line); }
@@ -334,6 +335,7 @@ h2.sec .cal-nav button:not([aria-label]) { font-size: 14px; }
 .cal-g small { font-size: 9px; line-height: 1.2; letter-spacing: -1px; min-height: 11px; }
 .cal-g .per { background: var(--per-soft); color: var(--per); }
 .cal-g .per b { font-weight: 600; }
+.cal-g .spot, .lg.spot { box-shadow: inset 0 -4px 0 var(--per-soft), inset 0 0 0 1px var(--per-soft); }
 .cal-g .pred { box-shadow: inset 0 0 0 1.5px var(--per); color: var(--per); border-radius: 10px; }
 .cal-g .fert { background: var(--fert-soft); }
 .cal-g .today { box-shadow: inset 0 0 0 2px var(--ink); }
@@ -368,9 +370,9 @@ h2.sec .cal-nav button:not([aria-label]) { font-size: 14px; }
 :root { --cat-fur: #F2A65A; --cat-stripe: #D9803A; --cat-belly: #FFEBD6; --cat-ear: #F4A7B9; --cat-ink: #3A2530; --hand: "Caveat", "Nunito", sans-serif; }
 :root[data-skin="cats"] {
   --bg: #FFF5F0; --surface: #FFFDFB; --surface-2: #FBEAE3; --ink: #3A2530; --muted: #7D5E69;
-  --line: #F1DDD5; --accent: #BF4A76; --accent-ink: #FFFFFF; --accent-soft: #FBE1EA;
+  --line: #F1DDD5; --accent: #A93A64; --accent-ink: #FFFFFF; --accent-soft: #FBE1EA;
   --good: #2E8A5A; --good-strong: #247149; --good-bg: #E8F5EC; --good-ink: #183D29; --good-ink-2: #44705A; --good-line: #CFE8D8; --good-track: #CBE7D5;
-  --per: #C93E62; --per-soft: #FCE2E8; --fert: #2F8F6B; --fert-soft: #E0F2E8; --ovu: #C98A0B;
+  --per: #B62F54; --per-soft: #FCE2E8; --fert: #2F8F6B; --fert-soft: #E0F2E8; --ovu: #C98A0B;
   --sans: "Nunito", "Golos Text", -apple-system, sans-serif;
   --r: 20px;
 }
@@ -593,7 +595,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '23.12.2026 15:00';
+const APP_VERSION = '01.01.2027 22:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -1891,7 +1893,7 @@ V.form = (p) => {
           const r = await F.save(v, ev.submitter?.value === 'more', p, form) || {};
           if (r.stay) { stack[stack.length - 1] = { v: 'form', p: { ...p, keep: r.stay } }; render(); scrollTo(0, 0); }
           else if (r.go) { if (r.replace) stack.pop(); else stack.pop(); stack.push({ v: r.go[0], p: r.go[1] }); render(); scrollTo(0, 0); }
-          else if (r.back) { stack.pop(); render(); }
+          else if (r.back) popView();
         } catch (e) { err.textContent = typeof e === 'string' ? e : 'Не удалось сохранить: ' + (e.message || e); err.hidden = false; btns.forEach(b => b.disabled = false); }
       });
     }
@@ -1920,9 +1922,11 @@ function render() {
   decorateCats();
   hydratePhotos();
 }
-function go(v, p) { if (v === 'clog') CED = null; stack.push({ v, p }); render(); scrollTo(0, 0); try { history.pushState({ n: stack.length }, ''); } catch (e) { } }
-function back() { if (stack.length > 1) { stack.pop(); render(); } }
-window.addEventListener('popstate', () => { if (stack.length > 1) { stack.pop(); render(); } });
+function go(v, p) { if (v === 'clog') CED = null; stack[stack.length - 1].y = scrollY; stack.push({ v, p }); render(); scrollTo(0, 0); try { history.pushState({ n: stack.length }, ''); } catch (e) { } }
+function popView() { stack.pop(); render(); scrollTo(0, stack[stack.length - 1].y || 0); }
+function back() { if (stack.length > 1) popView(); }
+try { history.scrollRestoration = 'manual'; } catch (e) { }
+window.addEventListener('popstate', () => { if (stack.length > 1) popView(); });
 $('#back').addEventListener('click', () => { if (history.state && history.state.n) history.back(); else back(); });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { stack = [{ v: t.dataset.tab }]; render(); scrollTo(0, 0); }));
 
@@ -2273,7 +2277,7 @@ function cModel() {
   m.pEnd = p => {
     if (p.end) return p.end;
     let lastFlow = null;
-    for (let d = p.start; d <= addDays(p.start, 12); d = addDays(d, 1)) if (cDay(d).flow) lastFlow = d;
+    for (let d = p.start; d <= addDays(p.start, 12); d = addDays(d, 1)) if (cDay(d).flow > 1) lastFlow = d;
     if (daysBetween(p.start, t) < avgPer + 3) return [t, lastFlow || p.start].sort().pop();
     return lastFlow && lastFlow > addDays(p.start, avgPer - 1) ? lastFlow : addDays(p.start, avgPer - 1);
   };
@@ -2449,14 +2453,15 @@ function cCalendar() {
   const preg = CY().set.mode === 'pregnant';
   for (let n = 1; n <= dim; n++) {
     const d = `${CAL_M}-${pad(n)}`, o = preg ? {} : cInfo(d), day = cDay(d), cls = [];
-    if (o.inPeriod || day.flow) cls.push('per'); else if (o.predPeriod) cls.push('pred');
+    if (day.flow === 1 && !o.inPeriod) cls.push('spot');
+    if (o.inPeriod || day.flow > 1) cls.push('per'); else if (o.predPeriod) cls.push('pred');
     else if (o.fertile && d >= cModel().cur?.start) cls.push('fert');
     if (d === t) cls.push('today');
     if (d > t) cls.push('fut');
     const mk = cMarks(d);
     h += `<button type="button" class="${cls.join(' ')}" ${nav('cday', { d })} aria-label="${fdLong(d)}${o.cday ? ', день цикла ' + o.cday : ''}"><b>${n}</b>${o.isOv && !o.inPeriod ? icon('star', 'star-i') : ''}<span class="dots">${mk.slice(0, 4).map(k => `<i class="d-${k}"></i>`).join('')}</span></button>`;
   }
-  h += `</div></div><div class="legend"><span><i class="lg per"></i>месячные</span><span><i class="lg pred"></i>прогноз</span><span><i class="lg fert"></i>фертильное окно</span><span>${icon('star', 'star-l')}овуляция</span></div>
+  h += `</div></div><div class="legend"><span><i class="lg per"></i>месячные</span><span><i class="lg pred"></i>прогноз</span><span><i class="lg spot"></i>мажущие</span><span><i class="lg fert"></i>фертильное окно</span><span>${icon('star', 'star-l')}овуляция</span></div>
     <div class="legend"><span><span class="dots"><i class="d-sym"></i></span>симптомы</span><span><span class="dots"><i class="d-mood"></i></span>настроение</span><span><span class="dots"><i class="d-sex"></i></span>секс</span><span><span class="dots"><i class="d-dis"></i></span>выделения</span><span><span class="dots"><i class="d-med"></i></span>лекарства</span><span><span class="dots"><i class="d-note"></i></span>заметка</span></div>`;
   return h;
 }
@@ -2520,7 +2525,7 @@ const cInput = (path, type, ph, extra = '') => `<input data-in="${path}" type="$
 function cSecForm(k) {
   const day = CED.day;
   switch (k) {
-    case 'flow': return cField('Интенсивность', cLabeledChips('flow', C_FLOW.slice(1).map((l, i) => [i + 1, l])), 'Первый день с кровотечением станет началом месячных, если оно ещё не отмечено.')
+    case 'flow': return cField('Интенсивность', cLabeledChips('flow', C_FLOW.slice(1).map((l, i) => [i + 1, l])), '«Очень слабое» вне месячных — это мажущие выделения, день цикла от них не меняется. Если это начало месячных, нажмите «Начались» на экране «Цикл».')
       + cField('Особенности', cChips('flow_x', C_FLOW_X, 1)) + cField('Средства гигиены', cChips('products', C_PRODUCTS, 1));
     case 'sym': {
       const all = { ...C_SYM, ...(CY().custom_sym.length ? { 'Мои': CY().custom_sym } : {}) };
@@ -2588,16 +2593,20 @@ async function cSave(f) {
   if (clean) CY().days[d] = clean; else delete CY().days[d];
   cSyncFlow(d, !!clean?.flow, !!had);
   CED = null; stack.pop();
-  await saveLocal('Сохранено');
+  await saveLocal(clean?.flow && isSpotting(d, clean.flow) ? 'Сохранено как мажущие выделения' : 'Сохранено');
 }
 // Кровотечение в день d: расширить или начать месячные; убрали — сузить
+// «Очень слабое» вне месячных — мажущие выделения: даты месячных и день цикла не меняют
+const isSpotting = (d, flow) => flow === 1 && !CY().periods.some(p => p.start <= d && d <= cModel().pEnd(p));
 function cSyncFlow(d, has, had) {
   const ps = CY().periods, m = cModel();
   if (has) {
     if (ps.some(p => p.start <= d && d <= (p.end || m.pEnd(p)))) return;
-    const after = ps.find(p => p.end && addDays(p.end, 1) === d); if (after) { after.end = d; return; }
+    if (cDay(d).flow === 1) return;
+    const after = ps.find(p => p.end && addDays(p.end, 1) === d && daysBetween(p.start, d) < 15); if (after) { after.end = d; return; }
     const before = ps.find(p => addDays(p.start, -1) === d); if (before) { before.start = d; return; }
     const open = ps.find(p => !p.end && p.start < d && daysBetween(p.start, d) <= 12); if (open) return;
+    if (ps.some(p => Math.abs(daysBetween(p.start, d)) < 15)) return; // кровотечение в середине цикла — не новые месячные
     ps.push({ id: newId('per'), start: d, end: d === todayISO() ? null : d });
   } else if (had) {
     const p = ps.find(x => x.start <= d && d <= (x.end || d));
