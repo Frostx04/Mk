@@ -599,7 +599,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '02.01.2027 10:00';
+const APP_VERSION = '02.01.2027 13:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -1196,7 +1196,7 @@ V.card = () => {
 };
 
 /* ---------- давление, пульс, вес ---------- */
-const vitText = v => [v.sys && v.dia ? `${v.sys}/${v.dia}` : '', v.pulse ? `пульс ${v.pulse}` : '', v.weight ? `${num(v.weight)} кг` : ''].filter(Boolean).join(' · ');
+const vitText = v => [v.sys && v.dia ? `${v.sys}/${v.dia}` : '', v.pulse ? `пульс ${v.pulse}` : '', v.weight ? `${num(v.weight)} кг${v.weight_doubt ? ' (под вопросом)' : ''}` : ''].filter(Boolean).join(' · ');
 // Свои записи из дневника и измерения из заключений врачей, новые сверху
 function vitals() {
   const own = Object.entries(CY().days).map(([date, x]) => ({ date, sys: x.bp?.sys, dia: x.bp?.dia, pulse: x.pulse, weight: x.weight, own: true }));
@@ -1211,7 +1211,7 @@ V.vitals = () => {
     const y0 = Math.floor(Math.min(...ys) - 2), y1 = y0 + Math.ceil((Math.max(...ys) + 2 - y0) / 4) * 4;
     return sec(title) + cLines(series, { x0, x1, y0, y1, xl: v => { const p = all.find(q => q.x === v); return p ? `${fds(p.d)}.${p.d.slice(2, 4)}` : ''; } });
   };
-  const pts = k => asc.filter(v => v[k]).map(v => ({ x: dayNum(v.date), y: v[k], d: v.date }));
+  const pts = k => asc.filter(v => v[k] && !(k === 'weight' && v.weight_doubt)).map(v => ({ x: dayNum(v.date), y: v[k], d: v.date }));
   let h = `<div class="btns" style="margin-top:12px"><button type="button" class="btn wide" ${nav('clog', { d: todayISO(), s: 'vit' })}>Записать сегодня</button></div>`;
   h += line('Давление', [{ n: 'Верхнее', c: 'var(--accent)', pts: pts('sys') }, { n: 'Нижнее', c: 'var(--lo)', pts: pts('dia') }]);
   h += line('Пульс', [{ n: 'Пульс', c: 'var(--accent)', pts: pts('pulse') }]) + line('Вес', [{ n: 'Вес', c: 'var(--accent)', pts: pts('weight') }]);
