@@ -225,6 +225,10 @@ main p .lab-val, .row-t .lab-val { white-space: normal; overflow-wrap: break-wor
 .sos-body { padding: 4px 16px 12px; }
 .sos-body > div { padding: 10px 0; border-top: 1px solid var(--line); }
 .sos-body > div:first-child { border-top: 0; }
+.sos-body:has(> .sos-stop) { margin-top: 0; padding-top: 0; }
+.sos-body > .sos-stop { margin: 0 -16px; padding: 12px 16px; background: var(--hi-soft); }
+.sos-body > .sos-stop dt { color: var(--hi); font-weight: 700; }
+.sos-body > .sos-stop + div { border-top: 0; }
 .sos-body dt { font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .sos-body dd { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
 .sos-body dd.empty { color: var(--muted); font-weight: 400; font-size: 16px; }
@@ -595,7 +599,7 @@ h2.sec .i { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; 
 
 <script>
 'use strict';
-const APP_VERSION = '01.01.2027 22:00';
+const APP_VERSION = '02.01.2027 10:00';
 /* =========================================================
    Справочники и форматирование
    ========================================================= */
@@ -1153,6 +1157,7 @@ V.more = () => {
     ['summary', 'Общая картина', 'Что хорошо и что обсудить', '<path d="M4 13.5 9 18l11-12"/>', 'good'],
     ['card', 'Медкарта', 'Профиль и важное', '<path d="M4 5h16v14H4z"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>'],
     ['sos', 'Экстренная карточка', 'Для скорой', '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>', 'sos'],
+    ['vitals', 'Давление, пульс, вес', vitals()[0] ? `${vitText(vitals()[0])}, ${fd(vitals()[0].date)}` : 'Записать и посмотреть', ICONS.heart],
     ['history', 'История', `${D.events.length} ${plural(D.events.length, 'событие', 'события', 'событий')}`, '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'],
     ['prep', 'Подготовка к врачу', 'Что показать и спросить', '<path d="M9 4h6v3H9z"/><path d="M7 5.5H5.5v15h13v-15H17M9 12h6M9 16h4"/>'],
     ['tasks', 'Дела и вопросы', openQ ? `Открыто: ${openQ}` : 'Всё сделано', '<path d="m5 12 4 4 10-10"/>'],
@@ -1165,7 +1170,7 @@ V.more = () => {
   tiles.push(['data', 'Данные и копия', unsaved().length ? `Не в копии: ${unsaved().length}` : 'Обновить, отправить', '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>']);
   const tile = v => tiles.find(x => x[0] === v);
   const group = vs => list(vs.map(tile).filter(Boolean).map(([v, t, s, ic, cls]) => row({ left: `<span class="ico ${cls || ''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ic}</svg></span>`, t, s, go: v })));
-  let h = sec('Здоровье') + group(['analytics', 'summary', 'card', 'sos', 'history']);
+  let h = sec('Здоровье') + group(['analytics', 'summary', 'card', 'sos', 'vitals', 'history']);
   h += sec('Врачи и приёмы') + group(['prep', 'tasks', 'doctors', 'clinics']);
   h += sec('Прочее') + group(['money', 'cases', 'journal', 'data']);
   h += sec('Добавить');
@@ -1190,14 +1195,40 @@ V.card = () => {
   return { title: 'Медкарта', html: h };
 };
 
+/* ---------- давление, пульс, вес ---------- */
+const vitText = v => [v.sys && v.dia ? `${v.sys}/${v.dia}` : '', v.pulse ? `пульс ${v.pulse}` : '', v.weight ? `${num(v.weight)} кг` : ''].filter(Boolean).join(' · ');
+// Свои записи из дневника и измерения из заключений врачей, новые сверху
+function vitals() {
+  const own = Object.entries(CY().days).map(([date, x]) => ({ date, sys: x.bp?.sys, dia: x.bp?.dia, pulse: x.pulse, weight: x.weight, own: true }));
+  return [...own, ...(D.profile.measurements || [])].filter(vitText).sort((a, b) => b.date.localeCompare(a.date));
+}
+const vitRow = v => row({ left: `<div class="date-col">${fds(v.date)}<br>${v.date.slice(0, 4)}</div>`, t: esc(vitText(v)), s: v.own ? 'Своя запись' : esc(v.who || 'Из заключения врача'), go: v.own ? 'clog' : v.event_id ? 'event' : null, p: v.own ? { d: v.date, s: 'vit' } : { id: v.event_id } });
+V.vitals = () => {
+  const a = vitals(), asc = [...a].reverse();
+  const line = (title, series) => {
+    const all = series.flatMap(x => x.pts); if (new Set(all.map(p => p.x)).size < 2) return '';
+    const ys = all.map(p => p.y), xs = all.map(p => p.x), x0 = Math.min(...xs), x1 = Math.max(...xs);
+    const y0 = Math.floor(Math.min(...ys) - 2), y1 = y0 + Math.ceil((Math.max(...ys) + 2 - y0) / 4) * 4;
+    return sec(title) + cLines(series, { x0, x1, y0, y1, xl: v => { const p = all.find(q => q.x === v); return p ? `${fds(p.d)}.${p.d.slice(2, 4)}` : ''; } });
+  };
+  const pts = k => asc.filter(v => v[k]).map(v => ({ x: dayNum(v.date), y: v[k], d: v.date }));
+  let h = `<div class="btns" style="margin-top:12px"><button type="button" class="btn wide" ${nav('clog', { d: todayISO(), s: 'vit' })}>Записать сегодня</button></div>`;
+  h += line('Давление', [{ n: 'Верхнее', c: 'var(--accent)', pts: pts('sys') }, { n: 'Нижнее', c: 'var(--lo)', pts: pts('dia') }]);
+  h += line('Пульс', [{ n: 'Пульс', c: 'var(--accent)', pts: pts('pulse') }]) + line('Вес', [{ n: 'Вес', c: 'var(--accent)', pts: pts('weight') }]);
+  h += sec('Все записи') + (a.length ? list(a.map(vitRow)) : empty('Записей пока нет'));
+  h += `<p class="note">За другой день запишите в «Цикл»: откройте нужный день в календаре. Последние записи попадут в «Подготовку к врачу».</p>` + DISCLAIMER;
+  return { title: 'Давление, пульс, вес', html: h };
+};
+
 V.sos = () => {
   const p = D.profile, t = todayISO();
   const meds = [...(p.permanent_medications || []).map(x => typeof x === 'string' ? x : x.name), ...activeMeds(t).map(m => `${m.name}${m.dose ? ', ' + m.dose : ''}`)];
   const item = (label, v) => `<div><dt>${label}</dt><dd class="${v ? '' : 'empty'}">${v || 'не указано'}</dd></div>`;
   let h = `<div class="sos-card"><div class="sos-head"><b>${esc(p.full_name || p.display_name)}</b>${p.birth_date ? `${fd(p.birth_date)} г. р., ${age(p.birth_date)} ${plural(age(p.birth_date), 'год', 'года', 'лет')}` : ''}</div><dl class="sos-body">
+    ${p.contraindications ? `<div class="sos-stop"><dt>Противопоказания</dt><dd>${esc(p.contraindications)}</dd></div>` : ''}
     ${item('Группа крови', esc(p.blood_group))}${item('Аллергии', esc(p.allergies))}
     ${item('Важные диагнозы', (p.chronic_and_important || []).map(c => esc(c.text)).join('<br>'))}
-    ${item('Принимает сейчас', meds.map(esc).join('<br>'))}${item('Противопоказания', esc(p.contraindications))}
+    ${item('Принимает сейчас', meds.map(esc).join('<br>'))}${p.contraindications ? '' : item('Противопоказания', '')}
     ${item('Экстренный контакт', esc(p.emergency_contact))}${item('Телефон', esc(p.phone))}</dl></div>`;
   h += `<div class="btns"><button type="button" class="btn ghost" data-go="form" data-p='{"k":"profile"}'>Заполнить пустые поля</button></div>`;
   h += `<p class="note">Совет: сделайте снимок экрана этой карточки и поставьте его в «Медкарту» приложения «Здоровье» на iPhone — её видно даже на заблокированном экране.</p>`;
@@ -1416,7 +1447,7 @@ function summaryCard(short) {
   const st = labStats(), t = todayISO();
   const course = activeMeds(t).filter(m => m.end).map(m => ({ m, st: courseStats(m, t) }))[0];
   const good = short ? s.good.slice(0, 3) : s.good;
-  let h = `<section class="picture"><div class="picture-head"><h2>Общая картина</h2><p>${st.ok} из ${st.total} показателей в последних анализах — в норме${course ? `. Курс «${esc(course.m.name)}» идёт по плану: день ${course.st.day} из ${course.st.total}` : ''}.</p>
+  let h = `<section class="picture"><div class="picture-head"><h2>Общая картина</h2><p>${st.ok} из ${st.total} показателей в последних анализах — в норме${course ? `. Курс «${esc(course.m.name)}»: день ${course.st.day} из ${course.st.total}` : ''}.</p>
     <div class="meter" role="img" aria-label="${st.ok} из ${st.total} в норме"><i style="width:${Math.round(st.ok / Math.max(1, st.total) * 100)}%"></i></div></div>
     <div class="goods">${good.map(goodItem).join('')}</div>`;
   if (short) h += `<button type="button" class="picture-more" data-go="summary">Всё хорошее и что обсудить с врачами</button>`;
@@ -1453,6 +1484,7 @@ V.prepFor = ({ s }) => {
   h += `<form class="f" id="qForm" style="margin-top:10px;grid-template-columns:1fr auto;align-items:end"><div class="field"><label for="qText">Новый вопрос</label><input id="qText" name="q" placeholder="Например: когда пересдать анализ?" required></div><button class="btn" type="submit">Добавить</button></form>`;
   if (tasks.length) h += sec('Зачем идём') + list(tasks.map(x => row({ t: esc(x.title), s: esc(x.reason) })));
   h += sec('Отклонения в последних анализах') + (abn.length ? list(abn.map(l => row({ t: esc(l.name), s: joinS(fd(l.date), refText(l) ? 'норма ' + esc(refText(l)) : '', trend(l)), r: `<span class="lab-val flag ${l.flag}">${FLAG_MARK[l.flag]} ${valHtml(l)} <span class="small muted">${esc(l.unit || '')}</span></span>`, go: 'indicator', p: { k: indKey(l) } }))) : empty('Отклонений нет'));
+  const vit = vitals().slice(0, 3); if (vit.length) h += sec('Давление, пульс, вес', `<a href="#" data-go="vitals">Все</a>`) + list(vit.map(vitRow));
   h += sec('Принимает сейчас') + (meds.length ? list(meds.map(m => row({ t: esc(m.name), s: esc([m.dose, m.schedule?.text, m.end ? 'до ' + fd(m.end) : ''].filter(Boolean).join(' · ')), go: 'med', p: { id: m.id } }))) : empty('Лекарств нет'));
   if (visits.length) h += sec('Прошлые приёмы') + list(visits.map(e => row({ left: `<div class="date-col">${fds(e.date)}<br>${e.date.slice(0, 4)}</div>`, t: esc(e.title), s: esc((e.conclusion || '').slice(0, 140)), go: 'event', p: { id: e.id } })));
   if (exams.length) h += sec('Последние обследования') + list(exams.map(e => row({ left: `<div class="date-col">${fds(e.date)}<br>${e.date.slice(0, 4)}</div>`, t: esc(e.title), s: esc((e.conclusion || '').slice(0, 140)), go: 'event', p: { id: e.id } })));
@@ -1470,6 +1502,8 @@ function prepText(s) {
   const tasks = D.tasks.filter(x => x.type !== 'question' && x.status === 'open' && (specMatch(s, x.title) || specMatch(s, x.specialty)));
   if (tasks.length) { L.push('Повод:'); tasks.forEach(x => L.push(`— ${x.reason || x.title}`)); L.push(''); }
   const abn = latestAbnormal(); if (abn.length) { L.push('Отклонения в анализах:'); abn.forEach(l => L.push(`— ${l.name}: ${valText(l)} ${l.unit || ''} (норма ${refText(l) || '—'}), ${fd(l.date)}`)); L.push(''); }
+  const vit = vitals().slice(0, 5); if (vit.length) { L.push('Давление, пульс, вес:'); vit.forEach(v => L.push(`— ${fd(v.date)}: ${vitText(v)}`)); L.push(''); }
+  if (p.contraindications) L.push(`Противопоказания: ${p.contraindications}`, '');
   const meds = activeMeds(t); if (meds.length) { L.push('Принимает:'); meds.forEach(m => L.push(`— ${m.name}${m.dose ? ', ' + m.dose : ''}${m.schedule?.text ? ', ' + m.schedule.text : ''}`)); L.push(''); }
   const qs = D.tasks.filter(x => x.type === 'question' && x.status === 'open' && specMatch(s, x.specialty)); if (qs.length) { L.push('Вопросы:'); qs.forEach((q, i) => L.push(`${i + 1}. ${q.title}`)); }
   return L.join('\n');
@@ -2194,7 +2228,7 @@ eggArm();
    ========================================================= */
 const C_SECTIONS = [['flow', 'Месячные', 'drop'], ['sym', 'Симптомы', 'pulse'], ['mood', 'Настроение', 'cat'], ['dis', 'Выделения', 'waves'], ['sex', 'Секс', 'heart'],
   ['sleep', 'Сон', 'moon'], ['bbt', 'Базальная температура', 'thermo'], ['tests', 'Тесты и овуляция', 'test'], ['food', 'Аппетит', 'cookie'],
-  ['events', 'События', 'flag'], ['body', 'Вес, вода, активность', 'paw'], ['note', 'Заметка', 'pencil']];
+  ['events', 'События', 'flag'], ['vit', 'Давление, пульс, вес', 'heart'], ['body', 'Вода, активность', 'paw'], ['note', 'Заметка', 'pencil']];
 const C_FLOW = ['', 'Очень слабое', 'Слабое', 'Среднее', 'Сильное', 'Очень сильное'];
 const C_FLOW_X = ['Сгустки', 'Необычный цвет', 'Необычный запах', 'Боль', 'Частая смена средств'];
 const C_PRODUCTS = ['Прокладки', 'Тампоны', 'Менструальная чаша', 'Менструальные трусы', 'Другое'];
@@ -2480,7 +2514,8 @@ function cSecSum(k, day) {
     case 'tests': return [day.ovt ? 'тест на овуляцию: ' + day.ovt.toLowerCase() : '', day.pgt ? 'тест на беременность: ' + day.pgt.toLowerCase() : '', day.ovc ? 'овуляция подтверждена: ' + day.ovc.toLowerCase() : '', day.photos?.length ? `фото: ${day.photos.length}` : ''].filter(Boolean).join(' · ');
     case 'food': return [j(day.food), day.food_note].filter(Boolean).join(' · ');
     case 'events': return [j(day.ev), day.ev_note].filter(Boolean).join(' · ');
-    case 'body': return [day.weight ? `${num(day.weight)} кг` : '', day.water ? `вода ${day.water} мл` : '', j(day.act), day.act_min ? `${day.act_min} мин` : ''].filter(Boolean).join(', ');
+    case 'vit': return vitText({ sys: day.bp?.sys, dia: day.bp?.dia, pulse: day.pulse, weight: day.weight });
+    case 'body': return [day.water ? `вода ${day.water} мл` : '', j(day.act), day.act_min ? `${day.act_min} мин` : ''].filter(Boolean).join(', ');
     case 'note': return day.note || '';
   }
   return '';
@@ -2549,7 +2584,9 @@ function cSecForm(k) {
       + cField('Фото теста', `<input type="file" id="cPhotos" accept="image/*" multiple>`, day.photos?.length ? `Уже сохранено фото: ${day.photos.length}` : '');
     case 'food': return cField('Аппетит и тяга', cChips('food', C_FOOD, 1)) + cField('Заметка', cInput('food_note', 'text', 'Например: весь день хотелось сладкого'));
     case 'events': return cField('Что было', cChips('ev', C_EVENTS, 1)) + cField('Своё событие', cInput('ev_note', 'text', 'Например: смена часового пояса'), 'Потом можно сравнить события с изменениями цикла.');
-    case 'body': return `<div class="grid2">${cField('Вес, кг', cInput('weight', 'text', '55,5', 'inputmode="decimal"'))}${cField('Вода, мл', cInput('water', 'number', '1500'))}</div>`
+    case 'vit': return `<div class="grid2">${cField('Давление верхнее', cInput('bp.sys', 'number', '110'))}${cField('Давление нижнее', cInput('bp.dia', 'number', '70'))}</div><div class="grid2">${cField('Пульс, уд/мин', cInput('pulse', 'number', '70'))}${cField('Вес, кг', cInput('weight', 'text', '55,5', 'inputmode="decimal"'))}</div>`
+      + '<p class="hint">Можно заполнить только то, что измеряли. Давление удобнее мерить сидя, после пяти минут покоя.</p>';
+    case 'body': return cField('Вода, мл', cInput('water', 'number', '1500'))
       + cField('Активность', cChips('act', C_ACT, 1)) + cField('Сколько минут', cInput('act_min', 'number', '30'));
     case 'note': return cField('Заметка', `<textarea data-in="note" placeholder="Всё, что хочется запомнить">${esc(day.note || '')}</textarea>`);
   }
@@ -2579,11 +2616,15 @@ async function cSave(f) {
     const p = el.dataset.in, raw = el.value.trim();
     let v = raw;
     if (['bbt.t', 'weight'].includes(p)) { v = raw ? parseNum(raw) : null; if (raw && v == null) throw p === 'weight' ? 'Вес числом, например 55,5' : 'Температура числом, например 36,6'; }
-    else if (['sleep.wakes', 'sleep.nap', 'water', 'act_min'].includes(p)) v = raw === '' ? null : Math.max(0, Math.round(+raw));
+    else if (['bp.sys', 'bp.dia', 'pulse', 'sleep.wakes', 'sleep.nap', 'water', 'act_min'].includes(p)) v = raw === '' ? null : Math.max(0, Math.round(+raw));
     setP(day, p, v === '' ? null : v);
   }
   if (day.bbt?.t != null && (day.bbt.t < 34 || day.bbt.t > 42)) throw 'Температура должна быть от 34 до 42 °C';
   if (day.weight != null && (day.weight < 20 || day.weight > 300)) throw 'Проверьте вес';
+  const bp = day.bp || {};
+  if ((bp.sys == null) !== (bp.dia == null)) throw 'Впишите оба числа давления, например 110 и 70';
+  if (bp.sys != null && (bp.sys < 50 || bp.sys > 280 || bp.dia < 20 || bp.dia > 180 || bp.dia >= bp.sys)) throw 'Проверьте давление: верхнее число больше нижнего, например 110 и 70';
+  if (day.pulse != null && (day.pulse < 25 || day.pulse > 250)) throw 'Проверьте пульс';
   const files = [...(f.querySelector('#cPhotos')?.files || [])];
   for (const file of files) { const k = `local/cycle/${d}/${Date.now().toString(36)}-${file.name}`; await idb.put('files', k, new Blob([await file.arrayBuffer()], { type: file.type || mimeOf(file.name) })); (day.photos ||= []).push(k); }
   const had = cDay(d).flow, before = cDay(d);
